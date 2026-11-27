@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PetCare.Api.Data;
 using Microsoft.AspNetCore.Identity;
+using PetCare.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,7 @@ builder.Services.AddDbContext<PetCareContext>(options =>
 );
 
 builder.Services
-    .AddIdentity<IdentityUser, IdentityRole>()
+    .AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<PetCareContext>()
     .AddDefaultTokenProviders();
 
