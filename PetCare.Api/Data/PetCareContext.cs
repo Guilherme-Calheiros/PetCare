@@ -18,6 +18,7 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
     public DbSet<BusinessHours> BusinessHours { get; set; }
     public DbSet<ScheduleBlock> ScheduleBlocks { get; set; }
     public DbSet<Appointment> Appointments { get; set; }
+    public DbSet<Payment> Payments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -120,6 +121,47 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasIndex(a => new { a.StartAt, a.EndAt });
+        });
+
+        builder.Entity<Payment>(entity =>
+        {
+            entity.Property(p => p.Amount)
+                .HasPrecision(10, 2)
+                .IsRequired();
+
+            entity.Property(p => p.Currency)
+                .HasMaxLength(3)
+                .IsRequired();
+
+            entity.Property(p => p.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.Property(p => p.MercadoPagoOrderId)
+                .HasMaxLength(100);
+
+            entity.Property(p => p.CheckoutUrl)
+                .HasMaxLength(2048);
+
+            entity.Property(p => p.CreatedAt)
+                .HasColumnType("timestamp with time zone");
+
+            entity.Property(p => p.PaidAt)
+                .HasColumnType("timestamp with time zone");
+
+            entity.Property(p => p.UpdatedAt)
+                .HasColumnType("timestamp with time zone");
+
+            entity.HasOne(p => p.Appointment)
+                .WithMany(a => a.Payments)
+                .HasForeignKey(p => p.AppointmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(p => p.AppointmentId);
+
+            entity.HasIndex(p => p.MercadoPagoOrderId)
+                .IsUnique();
         });
     }
 }
