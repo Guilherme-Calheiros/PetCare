@@ -16,6 +16,7 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
     public DbSet<Service> Services { get; set; }
     public DbSet<ServicePrice> ServicePrices { get; set; }
     public DbSet<BusinessHours> BusinessHours { get; set; }
+    public DbSet<ScheduleBlock> ScheduleBlocks { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -70,6 +71,22 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
         {
             entity.HasIndex(b => b.DayOfWeek)
                 .IsUnique();
+        });
+
+        builder.Entity<ScheduleBlock>(entity =>
+        {
+            entity.Property(s => s.StartAt)
+                .HasColumnType("timestamp without time zone");
+
+            entity.Property(s => s.EndAt)
+                .HasColumnType("timestamp without time zone");
+
+            entity.Property(s => s.Reason)
+                .HasMaxLength(300);
+
+            entity.HasIndex(s => new { s.StartAt, s.EndAt });
+
+            entity.HasIndex(s => s.DayOfWeek);
         });
     }
 }
