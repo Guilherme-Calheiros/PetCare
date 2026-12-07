@@ -15,6 +15,7 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
     public DbSet<Pet> Pets { get; set; }
     public DbSet<Service> Services { get; set; }
     public DbSet<ServicePrice> ServicePrices { get; set; }
+    public DbSet<BusinessHours> BusinessHours { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -62,6 +63,12 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
                 .HasPrecision(10, 2);
 
             entity.HasIndex(p => new { p.ServiceId, p.PetSize })
+                .IsUnique();
+        });
+
+        builder.Entity<BusinessHours>(entity =>
+        {
+            entity.HasIndex(b => b.DayOfWeek)
                 .IsUnique();
         });
     }
