@@ -13,6 +13,8 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
     }
 
     public DbSet<Pet> Pets { get; set; }
+    public DbSet<Service> Services { get; set; }
+    public DbSet<ServicePrice> ServicePrices { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -37,6 +39,30 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
              .WithMany(user => user.Pets)
              .HasForeignKey(pet => pet.OwnerId)
              .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Service>(entity =>
+        {
+            entity.Property(s => s.Name)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.Property(s => s.Description)
+                .HasMaxLength(500);
+
+            entity.HasMany(s => s.Prices)
+                .WithOne(p => p.Service)
+                .HasForeignKey(p => p.ServiceId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ServicePrice>(entity =>
+        {
+            entity.Property(p => p.Price)
+                .HasPrecision(10, 2);
+
+            entity.HasIndex(p => new { p.ServiceId, p.PetSize })
+                .IsUnique();
         });
     }
 }
