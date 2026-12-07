@@ -17,6 +17,7 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
     public DbSet<ServicePrice> ServicePrices { get; set; }
     public DbSet<BusinessHours> BusinessHours { get; set; }
     public DbSet<ScheduleBlock> ScheduleBlocks { get; set; }
+    public DbSet<Appointment> Appointments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -87,6 +88,38 @@ public class PetCareContext : IdentityDbContext<ApplicationUser>
             entity.HasIndex(s => new { s.StartAt, s.EndAt });
 
             entity.HasIndex(s => s.DayOfWeek);
+        });
+
+        builder.Entity<Appointment>(entity =>
+        {
+            entity.Property(a => a.StartAt)
+                .HasColumnType("timestamp without time zone");
+
+            entity.Property(a => a.EndAt)
+                .HasColumnType("timestamp without time zone");
+
+            entity.Property(a => a.HoldExpiresAt)
+                .HasColumnType("timestamp with time zone");
+
+            entity.Property(a => a.Price)
+                .HasPrecision(10, 2);
+
+            entity.HasOne(a => a.Customer)
+                .WithMany()
+                .HasForeignKey(a => a.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(a => a.Pet)
+                .WithMany()
+                .HasForeignKey(a => a.PetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(a => a.Service)
+                .WithMany()
+                .HasForeignKey(a => a.ServiceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(a => new { a.StartAt, a.EndAt });
         });
     }
 }
